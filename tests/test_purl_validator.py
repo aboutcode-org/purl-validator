@@ -54,7 +54,7 @@ class TestPurlValidator(FileBasedTesting):
         with self.assertRaises(ValueError):
             purl_validator.create_purl_map_entry(test_purl4)
 
-    def test_purl_validator_create_purl_map_entry(self):
+    def test_purl_validator_create_purl_map(self):
         test_purl1 = PackageURL(type="npm", namespace="@test", name="test", version="1.0")
         test_purl2 = "pkg:npm/test2@2.0"
         test_purl3 = "not-a-purl"
@@ -72,3 +72,18 @@ class TestPurlValidator(FileBasedTesting):
 
         with self.assertRaises(ValueError):
             self.create_purl_map([test_purl4])
+
+    def test_purl_validator_validate_purl(self):
+        test_purl1 = PackageURL(type="npm", namespace="@test", name="test", version="1.0")
+        test_purl2 = "pkg:npm/test2@2.0"
+        purl_map_loc = self.create_purl_map([test_purl1, test_purl2])
+
+        validator = purl_validator.PurlValidator(purl_map_loc)
+
+        self.assertTrue(validator.validate_purl(test_purl1))
+        self.assertTrue(validator.validate_purl("pkg:npm/test2"))
+        self.assertTrue(validator.validate_purl("pkg:npm/test2@9.9.9?vcs=git#subpath"))
+        self.assertFalse(validator.validate_purl("pkg:npm/missing-pkg@1.0"))
+
+        with self.assertRaises(ValueError):
+            validator.validate_purl("not-a-purl")
